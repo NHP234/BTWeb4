@@ -10,6 +10,7 @@ function App() {
   const [age, setAge] = useState("");
   const [stuClass, setStuClass] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
+  const [sortAsc, setSortAsc] = useState(true);
 
   useEffect(() => {
     axios.get('http://localhost:5000/api/students')
@@ -81,6 +82,10 @@ function App() {
         onChange={(e) => setSearchTerm(e.target.value)} 
       />
       
+      <button onClick={() => setSortAsc(prev => !prev)}>
+        Sắp xếp theo tên: {sortAsc ? 'A → Z' : 'Z → A'}
+      </button>
+      
       <table>
         <thead>
           <tr>
@@ -93,6 +98,11 @@ function App() {
         <tbody>
           {students
             .filter(student => student.name.toLowerCase().includes(searchTerm.toLowerCase()))
+            .sort((a, b) => {
+              if (a.name < b.name) return sortAsc ? -1 : 1;
+              if (a.name > b.name) return sortAsc ? 1 : -1;
+              return 0;
+            })
             .map(student => (
               <tr key={student._id}>
                 <td>{student.name}</td>
